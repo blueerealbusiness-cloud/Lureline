@@ -27,7 +27,7 @@ CoordMode, Pixel, Screen
 CoordMode, ToolTip, Screen
 
 ; ----------------------------------------------------------------------------- core state
-global AppVersion := "0.3.1", AppStage := "BETA"
+global AppVersion := "0.3.2", AppStage := "BETA"
 global RepoOwner := "blueerealbusiness-cloud", RepoName := "Lureline"
 global DataDir := "", SettingsFile := "", StatsFile := "", CatchLog := "", ProfilesDir := ""
 global StatCatches := 0, LastCatchText := "", CatchDone := false, CurThrowLucky := false, SessionEnd := 0
@@ -473,9 +473,9 @@ B64Dec(b64) {
 ;                                   GUI  -  THEME HELPERS
 ; =====================================================================================
 RgbToBgr(hex) {
-	hex := RegExReplace(hex, "i)^(0x|#)")
-	r := ("0x" SubStr(hex, 1, 2)) + 0, g := ("0x" SubStr(hex, 3, 2)) + 0, b := ("0x" SubStr(hex, 5, 2)) + 0
-	return (b << 16) | (g << 8) | r
+	n := "0x" RegExReplace(Trim(hex), "i)^(0x|#)")
+	n += 0
+	return ((n & 0xFF) << 16) | (n & 0xFF00) | ((n >> 16) & 0xFF)
 }
 
 HexNo0x(c) {
@@ -484,7 +484,7 @@ HexNo0x(c) {
 }
 
 Paint(h, bgKey, fg) {
-	Skin[h] := {brush: Brush[bgKey], text: RgbToBgr(fg), bk: RgbToBgr(Clr[bgKey])}
+	Skin[h + 0] := {brush: Brush[bgKey], text: RgbToBgr(fg), bk: RgbToBgr(Clr[bgKey])}
 }
 
 Redraw(h) {
@@ -506,12 +506,13 @@ ShowCtl(h, show) {
 }
 
 OnPaintStatic(wParam, lParam, msg, hwnd) {
-	if (hwnd != GuiHwnd)
+	if ((hwnd + 0) != (GuiHwnd + 0))
 		return
 	DllCall("SetBkMode", "Ptr", wParam, "Int", 1)
-	if (Skin.HasKey(lParam))
+	k := lParam + 0
+	if (Skin.HasKey(k))
 	{
-		e := Skin[lParam]
+		e := Skin[k]
 		DllCall("SetTextColor", "Ptr", wParam, "UInt", e.text)
 		DllCall("SetBkColor", "Ptr", wParam, "UInt", e.bk)
 		return e.brush
@@ -522,9 +523,9 @@ OnPaintStatic(wParam, lParam, msg, hwnd) {
 }
 
 OnPaintEdit(wParam, lParam, msg, hwnd) {
-	if (hwnd != GuiHwnd)
+	if ((hwnd + 0) != (GuiHwnd + 0))
 		return
-	DllCall("SetTextColor", "Ptr", wParam, "UInt", BadEdits.HasKey(lParam) ? RgbToBgr(Clr.red) : RgbToBgr(Clr.text))
+	DllCall("SetTextColor", "Ptr", wParam, "UInt", BadEdits.HasKey(lParam + 0) ? RgbToBgr(Clr.red) : RgbToBgr(Clr.text))
 	DllCall("SetBkColor", "Ptr", wParam, "UInt", RgbToBgr(Clr.input))
 	return Brush.input
 }
@@ -568,7 +569,7 @@ UiLabel(text, x := "", w := "") {
 }
 
 UiRegister(h, name, kind) {
-	CtlH[name] := h, CtlName[h] := name, CtlKind[name] := kind
+	CtlH[name] := h, CtlName[h + 0] := name, CtlKind[name] := kind
 }
 
 UiHint(hint, advance := true) {
@@ -604,7 +605,7 @@ UiToggle(name, label, x := "", advance := true, hint := "") {
 	Gui, 1:Add, Text, x%x% y%GY% w56 h24 Center +0x200 Hwndh gOnClick, OFF
 	Gui, 1:Font, s9 Norm, Segoe UI
 	ShapeRound(h, 56, 24, 12), UiPush(h), UiRegister(h, name, "toggle")
-	Actions[h] := {t: "toggle", name: name}
+	Actions[h + 0] := {t: "toggle", name: name}
 	SetToggle(h, Cfg[name])
 	UiHint(hint, advance)
 	return h
@@ -668,7 +669,7 @@ UiSmallBtn(text, act, x, w, y := "") {
 	Paint(h, "card", Clr.accent), ShapeRound(h, w, 24, 7)
 	if (CurGroup != "")
 		UiPush(h)
-	Actions[h] := act
+	Actions[h + 0] := act
 	return h
 }
 
@@ -684,7 +685,7 @@ UiButton(text, act, x := "", w := 180, row := true, style := "card") {
 	else
 		Paint(h, "card", Clr.accent)
 	ShapeRound(h, w, 30, 8), UiPush(h)
-	Actions[h] := act
+	Actions[h + 0] := act
 	if (row)
 		GY += 38
 	return h
@@ -732,7 +733,7 @@ BuildGui() {
 
 	Gui, 1:New, +HwndGuiHwnd -MaximizeBox +0x02000000, Lureline
 	GuiHwnd := GuiHwnd
-	Gui, 1:Color, % Clr.bg, % Clr.input
+	Gui, 1:Color, % Clr.bg, % Clr.bg
 	Gui, 1:Margin, 0, 0
 	CurGroup := ""
 
@@ -754,16 +755,16 @@ BuildGui() {
 	Gui, 1:Font, s9 Bold, Segoe UI
 	Gui, 1:Add, Text, x536 y16 w72 h28 Center +0x200 Hwndh gOnClick, Save
 	HSaveBtn := h, Paint(h, "card", Clr.accent), ShapeRound(h, 72, 28, 6)
-	Actions[h] := {t: "func", fn: "SaveFromGui"}
+	Actions[h + 0] := {t: "func", fn: "SaveFromGui"}
 	Gui, 1:Font, s11 Bold, Segoe UI
 	Gui, 1:Add, Text, x612 y16 w36 h28 Center +0x200 Hwndh gOnClick, ⋯
 	Paint(h, "card", Clr.text), ShapeRound(h, 36, 28, 6)
-	Actions[h] := {t: "func", fn: "ShowProfileMenu"}
+	Actions[h + 0] := {t: "func", fn: "ShowProfileMenu"}
 	sx := WINW - 146
 	Gui, 1:Font, s10 Bold, Segoe UI
 	Gui, 1:Add, Text, x%sx% y12 w128 h36 Center +0x200 Hwndh gOnClick, % "▶  Start"
 	HStart := h, ShapeRound(h, 128, 36, 18)
-	Actions[h] := {t: "label", l: "ToggleRun"}
+	Actions[h + 0] := {t: "label", l: "ToggleRun"}
 	BuildProfileMenu()
 
 	; ---- sidebar
@@ -794,7 +795,7 @@ BuildGui() {
 		Gui, 1:Font, s10 Norm, Segoe UI
 		Gui, 1:Add, Text, x10 y%ny% w178 h32 +0x200 Hwndh gOnClick, % "   " n[2]
 		Paint(h, "side", Clr.label), ShapeRound(h, 178, 32, 16)
-		NavH[cat] := h, Actions[h] := {t: "nav", cat: cat}
+		NavH[cat] := h, Actions[h + 0] := {t: "nav", cat: cat}
 		ny += 37
 	}
 	Gui, 1:Font, s8 Norm, Segoe UI
@@ -814,8 +815,8 @@ BuildGui() {
 			Gui, 1:Font, s9 Bold, Segoe UI
 			Gui, 1:Add, Text, x%px% y%ty% w%w% h24 Center +0x200 Hwndh gOnClick, %sub%
 			Paint(h, "bg", Clr.muted), ShowCtl(h, 0)
-			SubPills[cat].Push(h), SubPillName[h] := sub
-			Actions[h] := {t: "sub", cat: cat, sub: sub}
+			SubPills[cat].Push(h), SubPillName[h + 0] := sub
+			Actions[h + 0] := {t: "sub", cat: cat, sub: sub}
 			ly := ty + 25
 			Gui, 1:Add, Text, x%px% y%ly% w%w% h3 Hwndh
 			Paint(h, "accent", Clr.text), ShowCtl(h, 0)
@@ -846,6 +847,8 @@ BuildGui() {
 
 	DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", GuiHwnd, "Int", 20, "Int*", 1, "Int", 4)
 	DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", GuiHwnd, "Int", 19, "Int*", 1, "Int", 4)
+	DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", GuiHwnd, "Int", 35, "UInt*", RgbToBgr(Clr.panel), "Int", 4)
+	DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", GuiHwnd, "Int", 36, "UInt*", RgbToBgr(Clr.text), "Int", 4)
 	if (Cfg.AlwaysOnTop)
 		Gui, 1:+AlwaysOnTop
 	Gui, 1:Show, w%WINW% h%WINH%, % "Lureline " AppStage " " AppVersion
@@ -1326,7 +1329,7 @@ ShowView(cat, sub := "") {
 	CurCat := cat, CurView := cat "|" sub
 	for i, h in SubPills[cat]
 	{
-		act := (SubPillName[h] = sub)
+		act := (SubPillName[h + 0] = sub)
 		Paint(h, "bg", act ? Clr.accent : Clr.muted)
 		ShowCtl(h, 1), Redraw(h)
 		ShowCtl(TabLines[cat][i], act)
@@ -1352,7 +1355,7 @@ ShowView(cat, sub := "") {
 
 ; ---------------------------------------------------------------- events
 OnClick(CtrlHwnd := "", GuiEvent := "", EventInfo := "", ErrLvl := "") {
-	a := Actions[CtrlHwnd]
+	a := Actions[CtrlHwnd + 0]
 	if (!IsObject(a))
 		return
 	if (a.t = "nav")
@@ -1387,19 +1390,19 @@ OnClick(CtrlHwnd := "", GuiEvent := "", EventInfo := "", ErrLvl := "") {
 }
 
 OnEdit(CtrlHwnd := "", GuiEvent := "", EventInfo := "", ErrLvl := "") {
-	name := CtlName[CtrlHwnd]
+	name := CtlName[CtrlHwnd + 0]
 	if (name = "")
 		return
 	GuiControlGet, v, 1:, %CtrlHwnd%
 	if (NumKeys.HasKey(name))
 	{
 		bad := !IsNum(v)
-		if (bad != BadEdits.HasKey(CtrlHwnd))
+		if (bad != BadEdits.HasKey(CtrlHwnd + 0))
 		{
 			if (bad)
-				BadEdits[CtrlHwnd] := 1
+				BadEdits[CtrlHwnd + 0] := 1
 			else
-				BadEdits.Delete(CtrlHwnd)
+				BadEdits.Delete(CtrlHwnd + 0)
 			Redraw(CtrlHwnd)
 		}
 		if (bad)
@@ -3831,10 +3834,12 @@ CheckForUpdate(manual := false) {
 	{
 		req := ComObjCreate("WinHttp.WinHttpRequest.5.1")
 		req.SetTimeouts(3000, 3000, 4000, 4000)
-		req.Open("GET", "https://raw.githubusercontent.com/" RepoOwner "/" RepoName "/main/VERSION", false)
+		req.Open("GET", "https://api.github.com/repos/" RepoOwner "/" RepoName "/releases/latest", false)
+		req.SetRequestHeader("User-Agent", "Lureline-Updater")
+		req.SetRequestHeader("Accept", "application/vnd.github+json")
 		req.Send()
-		if (req.Status = 200)
-			latest := Trim(RegExReplace(req.ResponseText, "[^0-9.]"))
+		if (req.Status = 200 && RegExMatch(req.ResponseText, """tag_name""\s*:\s*""v?([0-9]+\.[0-9]+\.[0-9]+)""", m))
+			latest := m1
 	}
 	if (latest = "")
 	{
@@ -3892,6 +3897,12 @@ InstallUpdate() {
 	{
 		FileRead, chk, %tmp%
 		ok := InStr(chk, "global AppVersion") && InStr(chk, "RunMain(")
+		if (ok && RegExMatch(chk, "global AppVersion := ""([0-9.]+)""", dv) && !VersionNewer(dv1, AppVersion))
+		{
+			FileDelete, %tmp%
+			MsgBox, 64, Lureline, % "The release file on GitHub is still version " dv1 ".`nThe update is probably being published right now - try again in a few minutes."
+			return
+		}
 	}
 	if (!ok)
 	{
@@ -4015,6 +4026,14 @@ HelpChangelog() {
 	(LTrim %
 	Versions: MAJOR.MINOR.PATCH  -  fixes raise the last number,
 	new features the middle one, big reworks the first one.
+
+	BETA 0.3.2  -  fixes
+	- Fixed: the whole window was black and buttons / fields did not react
+	  (control handles were stored in two different number formats).
+	- Fixed: colour conversion could return black.
+	- Title bar follows the Lureline colours on Windows 11.
+	- Updater reads the version of the published release and refuses to
+	  install a file that is not newer (no update loops).
 
 	BETA 0.3.1  -  first public release
 	- Auto Throw: perfect release on the vertical meter (+20), Lucky Throws

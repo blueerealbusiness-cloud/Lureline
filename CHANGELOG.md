@@ -8,6 +8,13 @@ Lureline uses `MAJOR.MINOR.PATCH`:
 
 While the version starts with `0.` the project is in **BETA**.
 
+## [BETA 0.3.2] – 2026-11-27 – fixes
+
+- **Fixed:** the whole window was black and buttons / fields did not react. Control handles were stored in two different number formats, so colours, clicks and edits were never found.
+- **Fixed:** the colour conversion could return black.
+- Title bar uses the Lureline colours on Windows 11.
+- Updater reads the version of the **published release** and refuses to install a file that is not newer, so there are no update loops.
+
 ## [BETA 0.3.1] – 2026-11-27 – first public release
 
 ### Auto Throw

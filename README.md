@@ -3,7 +3,7 @@
 **An AutoHotkey helper for the Roblox game _Throw Food For Animals_.**
 It throws perfectly, walks back on its own, trains, clicks the x2 bubbles, equips your best animals, and keeps track of every catch.
 
-![version](https://img.shields.io/badge/version-BETA%200.3.1-f5a524)
+![version](https://img.shields.io/badge/version-BETA%200.3.2-f5a524)
 ![AutoHotkey](https://img.shields.io/badge/AutoHotkey-v1.1-334455)
 ![platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0f1a17)
 ![license](https://img.shields.io/badge/license-MIT-34d399)
