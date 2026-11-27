@@ -1,0 +1,9 @@
+# personal data - never commit
+*.ini
+*.ini.bak
+*.ahk.bak
+Catches.csv
+Lureline Data/
+Profiles/
+*.update.tmp
+*.png

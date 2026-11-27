@@ -1,0 +1,3 @@
+# AutoHotkey scripts: Windows line endings (UTF-8 BOM is kept as-is)
+*.ahk text eol=crlf
+*.md  text eol=lf
